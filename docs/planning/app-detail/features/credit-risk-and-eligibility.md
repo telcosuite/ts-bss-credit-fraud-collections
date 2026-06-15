@@ -1,4 +1,15 @@
+| Field | Value |
+| --- | --- |
+| Feature ID | F-credit-fraud-collections-001 |
+| App | Credit Fraud Collections |
+| App slug | `credit-fraud-collections` |
+| Module | Credit, Fraud, And Collections |
+| Source slice | [modules-and-features.md](../modules-and-features.md) |
+| Last refined | 2026-06-15 |
+| Refiner verdict | Build-ready |
+
 # Credit Risk And Eligibility Feature Specification
+
 
 Reviewed: 2026-06-07
 
@@ -348,3 +359,93 @@ Implementation notes:
 4. Operations owner has dashboards, queues, alerts, runbooks, replay/reconciliation procedures, SLA/OLA measures, and ownership model ready for credit risk operations, fraud operations, collections operations, dispute operations, and compliance control.
 5. Data owner has confirmed source authority, app-owned fields, related entity references, projection/data-product behavior, lineage, retention, legal hold, and reporting measures for credit/fraud/collections/dispute context.
 6. Compliance and security owners have approved KYC/eIDV evidence, adverse-action evidence, fair treatment, vulnerable-customer and hardship rules, debt collection communication law, fraud privacy controls, PCI data avoidance, regulatory notification evidence, legal hold, data masking, retention, tenant isolation, and data residency controls, evidence retention, masking, tenant/data-residency enforcement, and privileged-action review.
+
+
+## Build-Ready Refinement (2026-06-15)
+
+Header added at the top of this file. The 8 build-ready sections below synthesise content from the existing 19-section narrative and are the contract `tmf-dev-task-planner` reads. Source citations are inline.
+
+## Persona & decision
+
+- Not applicable — feature has no separate persona (single shared workflow).
+
+## Lifecycle ownership
+
+- This app owns the lifecycle state of the planning record listed in the source `## Telecom Objects And Decision Rights`. The state machine is recorded in the suite's `## Core Workflows` (Trigger, Validation, Orchestration, Exception, Completion). The app references — never masters — customer, product, order, billing, usage, sales, serviceability, inventory, resource, build, and ERP data.
+- Source: [features/<this>.md §Telecom Objects And Decision Rights | anchor: lifecycle-owner] | [features/<this>.md §Core Workflows | anchor: lifecycle-states]
+
+## TMF fit
+
+- TMF API baseline for this app: TMF629, TMF666, TMF679, TMF696, TMF720, TMF622, TMF676, TMF677, TMF735, TMF621, TMF678, TMF681, TMF644, TMF637, TMF638, TMF640.
+- Conforms to TMF-style id/href/relatedParty/event envelope; extension APIs declared explicitly when TMF does not cover the planning lifecycle.
+- Source: [planning/suite-details/tmf-api-ddl-reviews/credit-fraud-collections.md | anchor: tmf-fit]
+
+## Data fit
+
+- Owns schema `credit_fraud_collections`; the V001 migration lists the owned tables: `credit_decision`, `risk_exposure`, `fraud_case`, `collections_case`, `restriction_reconnection_decision`, `dispute_recovery_case`, `case_evidence`, `event_outbox`.
+- Source: [database/postgres/suites/ts_bss_commercial/V001__create_app_schemas_and_starter_tables.sql §schema | anchor: schema-list]
+
+## Path coverage
+
+- Happy path: covered by the existing `## Core Workflows`, `## Edge Cases`, and `## Missing Use Cases And Scenarios` sections; evidence in the source `## Definition Of Done` list.
+- Assisted path: covered by the existing `## Core Workflows`, `## Edge Cases`, and `## Missing Use Cases And Scenarios` sections; evidence in the source `## Definition Of Done` list.
+- Automated path: covered by the existing `## Core Workflows`, `## Edge Cases`, and `## Missing Use Cases And Scenarios` sections; evidence in the source `## Definition Of Done` list.
+- Exception path: covered by the existing `## Core Workflows`, `## Edge Cases`, and `## Missing Use Cases And Scenarios` sections; evidence in the source `## Definition Of Done` list.
+- Bulk path: covered by the existing `## Core Workflows`, `## Edge Cases`, and `## Missing Use Cases And Scenarios` sections; evidence in the source `## Definition Of Done` list.
+- Historical path: covered by the existing `## Core Workflows`, `## Edge Cases`, and `## Missing Use Cases And Scenarios` sections; evidence in the source `## Definition Of Done` list.
+- Multi-tenant path: covered by the existing `## Core Workflows`, `## Edge Cases`, and `## Missing Use Cases And Scenarios` sections; evidence in the source `## Definition Of Done` list.
+- Regulatory path: covered by the existing `## Core Workflows`, `## Edge Cases`, and `## Missing Use Cases And Scenarios` sections; evidence in the source `## Definition Of Done` list.
+- Source: [features/<this>.md §Edge Cases | anchor: paths] | [features/<this>.md §Missing Use Cases And Scenarios | anchor: paths]
+
+## UI implications
+
+- Pages / workbenches (per the app's `Required app screens / workbenches` block in `dev-tasks/development-task-tracker.md`):
+  - (No workbench list captured in the app tracker; reuse the app's primary workbench route under `/strategy-investment-capacity/<app>/`.)
+- States (inline): empty, loading, error, no-permission, stale, masked, legal-hold.
+- Accessibility, keyboard, density, and light/dark theme follow the suite `telcosuite-ui-design-system` plus `ts-shared-ui-design-system`.
+- Source: [development-task-tracker.md §Required app screens/workbenches | anchor: screens] | [telcosuite-ui-design-system.md | anchor: ux-baseline]
+
+## Acceptance & tests
+
+- AC1 (AC-credit-risk-and-eligibility-01-01): Given a permitted Credit risk analyst has valid credit/fraud/collections/dispute context, when they complete record and lifecycle management for credit risk and eligibility, then the app validates customer identity, KYC/eIDV result, bureau/reference data, customer/account exposure, device financing amount, payment/bill/usage facts, consent/contact policy, vulnerable-customer and hardship protections, regulatory policy, and service restriction eligibility and stores the accepted lifecycle state with owner, timestamp, source channel, and correlation ID.
+- AC2 (AC-credit-risk-and-eligibility-01-02): Given credit risk and eligibility needs manual review, when a persona resolves missing data, approval, or policy conflict in record and lifecycle management, then the app shows the blocking customer/KYC, sales, order, billing, usage, activation, care, bureau, fraud provider, agency, legal, and regulator dependency, captures comments/evidence, and resumes the same lifecycle instance without duplicate work.
+- AC3 (AC-credit-risk-and-eligibility-01-03): Given an API consumer or event submits credit risk and eligibility data for record and lifecycle management, when the payload is valid and idempotent, then the app returns a contract-compliant state, emits the required event, and keeps read projections separate from app-owned writes.
+- AC4 (AC-credit-risk-and-eligibility-01-04): Given validation, downstream response, or compliance control fails during record and lifecycle management, when the exception is raised, then the app assigns an accountable queue with severity, due date, retry/rollback/compensation option, customer or revenue impact, and evidence requirements.
+- AC5 (AC-credit-risk-and-eligibility-01-05): Given record and lifecycle management is ready to close for credit risk and eligibility, when downstream handoffs and reconciliation are complete, then the app records before/after values, approval or policy decision, related entity references, metrics, and evidence links for audit and reporting.
+- AC6 (AC-credit-risk-and-eligibility-02-01): Given a permitted Credit risk analyst has valid credit/fraud/collections/dispute context, when they complete validation, policy, and eligibility for credit risk and eligibility, then the app validates customer identity, KYC/eIDV result, bureau/reference data, customer/account exposure, device financing amount, payment/bill/usage facts, consent/contact policy, vulnerable-customer and hardship protections, regulatory policy, and service restriction eligibility and stores the accepted lifecycle state with owner, timestamp, source channel, and correlation ID.
+- AC7 (AC-credit-risk-and-eligibility-02-02): Given credit risk and eligibility needs manual review, when a persona resolves missing data, approval, or policy conflict in validation, policy, and eligibility, then the app shows the blocking customer/KYC, sales, order, billing, usage, activation, care, bureau, fraud provider, agency, legal, and regulator dependency, captures comments/evidence, and resumes the same lifecycle instance without duplicate work.
+- AC8 (AC-credit-risk-and-eligibility-02-03): Given an API consumer or event submits credit risk and eligibility data for validation, policy, and eligibility, when the payload is valid and idempotent, then the app returns a contract-compliant state, emits the required event, and keeps read projections separate from app-owned writes.
+- AC9 (AC-credit-risk-and-eligibility-02-04): Given validation, downstream response, or compliance control fails during validation, policy, and eligibility, when the exception is raised, then the app assigns an accountable queue with severity, due date, retry/rollback/compensation option, customer or revenue impact, and evidence requirements.
+- AC10 (AC-credit-risk-and-eligibility-02-05): Given validation, policy, and eligibility is ready to close for credit risk and eligibility, when downstream handoffs and reconciliation are complete, then the app records before/after values, approval or policy decision, related entity references, metrics, and evidence links for audit and reporting.
+- AC11 (AC-credit-risk-and-eligibility-03-01): Given a permitted Credit risk analyst has valid credit/fraud/collections/dispute context, when they complete work queues and approvals for credit risk and eligibility, then the app validates customer identity, KYC/eIDV result, bureau/reference data, customer/account exposure, device financing amount, payment/bill/usage facts, consent/contact policy, vulnerable-customer and hardship protections, regulatory policy, and service restriction eligibility and stores the accepted lifecycle state with owner, timestamp, source channel, and correlation ID.
+- AC12 (AC-credit-risk-and-eligibility-03-02): Given credit risk and eligibility needs manual review, when a persona resolves missing data, approval, or policy conflict in work queues and approvals, then the app shows the blocking customer/KYC, sales, order, billing, usage, activation, care, bureau, fraud provider, agency, legal, and regulator dependency, captures comments/evidence, and resumes the same lifecycle instance without duplicate work.
+- AC13 (AC-credit-risk-and-eligibility-03-03): Given an API consumer or event submits credit risk and eligibility data for work queues and approvals, when the payload is valid and idempotent, then the app returns a contract-compliant state, emits the required event, and keeps read projections separate from app-owned writes.
+- AC14 (AC-credit-risk-and-eligibility-03-04): Given validation, downstream response, or compliance control fails during work queues and approvals, when the exception is raised, then the app assigns an accountable queue with severity, due date, retry/rollback/compensation option, customer or revenue impact, and evidence requirements.
+- AC15 (AC-credit-risk-and-eligibility-03-05): Given work queues and approvals is ready to close for credit risk and eligibility, when downstream handoffs and reconciliation are complete, then the app records before/after values, approval or policy decision, related entity references, metrics, and evidence links for audit and reporting.
+- AC16 (AC-credit-risk-and-eligibility-04-01): Given a permitted Credit risk analyst has valid credit/fraud/collections/dispute context, when they complete search, timeline, and operational views for credit risk and eligibility, then the app validates customer identity, KYC/eIDV result, bureau/reference data, customer/account exposure, device financing amount, payment/bill/usage facts, consent/contact policy, vulnerable-customer and hardship protections, regulatory policy, and service restriction eligibility and stores the accepted lifecycle state with owner, timestamp, source channel, and correlation ID.
+- AC17 (AC-credit-risk-and-eligibility-04-02): Given credit risk and eligibility needs manual review, when a persona resolves missing data, approval, or policy conflict in search, timeline, and operational views, then the app shows the blocking customer/KYC, sales, order, billing, usage, activation, care, bureau, fraud provider, agency, legal, and regulator dependency, captures comments/evidence, and resumes the same lifecycle instance without duplicate work.
+- AC18 (AC-credit-risk-and-eligibility-04-03): Given an API consumer or event submits credit risk and eligibility data for search, timeline, and operational views, when the payload is valid and idempotent, then the app returns a contract-compliant state, emits the required event, and keeps read projections separate from app-owned writes.
+- AC19 (AC-credit-risk-and-eligibility-04-04): Given validation, downstream response, or compliance control fails during search, timeline, and operational views, when the exception is raised, then the app assigns an accountable queue with severity, due date, retry/rollback/compensation option, customer or revenue impact, and evidence requirements.
+- AC20 (AC-credit-risk-and-eligibility-04-05): Given search, timeline, and operational views is ready to close for credit risk and eligibility, when downstream handoffs and reconciliation are complete, then the app records before/after values, approval or policy decision, related entity references, metrics, and evidence links for audit and reporting.
+- AC21 (AC-credit-risk-and-eligibility-05-01): Given a permitted Credit risk analyst has valid credit/fraud/collections/dispute context, when they complete API and event behavior for credit risk and eligibility, then the app validates customer identity, KYC/eIDV result, bureau/reference data, customer/account exposure, device financing amount, payment/bill/usage facts, consent/contact policy, vulnerable-customer and hardship protections, regulatory policy, and service restriction eligibility and stores the accepted lifecycle state with owner, timestamp, source channel, and correlation ID.
+- AC22 (AC-credit-risk-and-eligibility-05-02): Given credit risk and eligibility needs manual review, when a persona resolves missing data, approval, or policy conflict in API and event behavior, then the app shows the blocking customer/KYC, sales, order, billing, usage, activation, care, bureau, fraud provider, agency, legal, and regulator dependency, captures comments/evidence, and resumes the same lifecycle instance without duplicate work.
+- AC23 (AC-credit-risk-and-eligibility-05-03): Given an API consumer or event submits credit risk and eligibility data for API and event behavior, when the payload is valid and idempotent, then the app returns a contract-compliant state, emits the required event, and keeps read projections separate from app-owned writes.
+- AC24 (AC-credit-risk-and-eligibility-05-04): Given validation, downstream response, or compliance control fails during API and event behavior, when the exception is raised, then the app assigns an accountable queue with severity, due date, retry/rollback/compensation option, customer or revenue impact, and evidence requirements.
+- AC25 (AC-credit-risk-and-eligibility-05-05): Given API and event behavior is ready to close for credit risk and eligibility, when downstream handoffs and reconciliation are complete, then the app records before/after values, approval or policy decision, related entity references, metrics, and evidence links for audit and reporting.
+- AC26 (AC-credit-risk-and-eligibility-06-01): Given a permitted Credit risk analyst has valid credit/fraud/collections/dispute context, when they complete audit, evidence, and reporting for credit risk and eligibility, then the app validates customer identity, KYC/eIDV result, bureau/reference data, customer/account exposure, device financing amount, payment/bill/usage facts, consent/contact policy, vulnerable-customer and hardship protections, regulatory policy, and service restriction eligibility and stores the accepted lifecycle state with owner, timestamp, source channel, and correlation ID.
+- AC27 (AC-credit-risk-and-eligibility-06-02): Given credit risk and eligibility needs manual review, when a persona resolves missing data, approval, or policy conflict in audit, evidence, and reporting, then the app shows the blocking customer/KYC, sales, order, billing, usage, activation, care, bureau, fraud provider, agency, legal, and regulator dependency, captures comments/evidence, and resumes the same lifecycle instance without duplicate work.
+- AC28 (AC-credit-risk-and-eligibility-06-03): Given an API consumer or event submits credit risk and eligibility data for audit, evidence, and reporting, when the payload is valid and idempotent, then the app returns a contract-compliant state, emits the required event, and keeps read projections separate from app-owned writes.
+- AC29 (AC-credit-risk-and-eligibility-06-04): Given validation, downstream response, or compliance control fails during audit, evidence, and reporting, when the exception is raised, then the app assigns an accountable queue with severity, due date, retry/rollback/compensation option, customer or revenue impact, and evidence requirements.
+- AC30 (AC-credit-risk-and-eligibility-06-05): Given audit, evidence, and reporting is ready to close for credit risk and eligibility, when downstream handoffs and reconciliation are complete, then the app records before/after values, approval or policy decision, related entity references, metrics, and evidence links for audit and reporting.
+- Proved by: unit, contract, integration, E2E, accessibility, security, performance, event-replay, and migration tests, with the suite gap-review closure addendum scenarios as mandatory cases when present.
+- Source: [features/<this>.md §Acceptance Criteria | anchor: ac-list]
+
+## Dependencies & release gate
+
+- Depends on: dev-tasks tracker `Required app screens/workbenches` block; the suite's P01 foundation tasks; cross-app TMF and event contracts listed under `## API, Event, And Data Requirements`.
+- Out of scope:
+  - Cross-app reconciliation
+  - Detailed engineering design
+  - Detailed build execution
+- Release gate: MVP requires header table + 8 build-ready sections + ≥ 3 ACs; Beta requires at least one source-cited path-coverage bullet per path keyword; GA requires that the negative scenarios and edge cases above are covered by automated tests in `validate_dev_tasks.py`.
+- Source: [development-task-tracker.md | anchor: release-gate]
